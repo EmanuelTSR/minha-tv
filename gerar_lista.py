@@ -106,7 +106,8 @@ def montar(canais, config):
     return "\n".join(linhas) + "\n"
 
 
-def responde(canal):
+def problema(canal):
+    """Devolve "" se o link abriu, ou o motivo de não ter aberto."""
     cabecalhos = {"User-Agent": AGENTE}
     for o in canal["opcoes"]:
         chave, _, valor = o.removeprefix("#EXTVLCOPT:").partition("=")
@@ -115,9 +116,10 @@ def responde(canal):
             cabecalhos[nome] = valor
     try:
         with urllib.request.urlopen(urllib.request.Request(canal["url"], headers=cabecalhos), timeout=15) as r:
-            return r.read(4096).lstrip(b"\xef\xbb\xbf \r\n").startswith(b"#EXTM3U")
-    except Exception:
-        return False
+            inicio = r.read(4096).lstrip(b"\xef\xbb\xbf \r\n")
+            return "" if inicio.startswith(b"#EXTM3U") else "não é uma transmissão"
+    except Exception as e:
+        return str(e) or type(e).__name__
 
 
 def main():
@@ -165,11 +167,12 @@ def main():
 
     if "--testar" in sys.argv:
         with ThreadPoolExecutor(20) as p:
-            bons = [c for c, ok in zip(canais, p.map(responde, canais)) if ok]
+            motivos = list(p.map(problema, canais))
+        bons = [c for c, motivo in zip(canais, motivos) if not motivo]
         (PASTA / "lista-testada.m3u").write_text(montar(bons, config), "utf-8")
-        for c in canais:
-            if c not in bons:
-                print("sem resposta:", c["nome"], c["url"])
+        for c, motivo in zip(canais, motivos):
+            if motivo:
+                print(f'não abriu: {c["nome"]} | {motivo} | {c["url"]}')
         print(f"lista-testada.m3u: {len(bons)} de {len(canais)} links responderam")
 
 
