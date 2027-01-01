@@ -21,7 +21,7 @@ const amostra = path.join(__dirname, '../../computador/teste'), PKG = 'tv.minha.
   const sh = async c => (await d.shell(c)).toString();
   const foto = async n => { fs.mkdirSync('fotos', {recursive: true}); return d.screenshot({path: `fotos/${process.env.NOME || 'aparelho'}-${n}.png`}) };
   // o vídeo de teste tem barras de cores vivas: confere na foto se ele aparece dentro da área do player
-  const videoVisivel = async n => {
+  const videoVisivel = async (n, tentativas = 4) => {
     const r = await p.evaluate(() => { const q = document.querySelector('#palco').getBoundingClientRect(), d = devicePixelRatio; return [q.left * d, (q.top + screen.height - innerHeight) * d, q.width * d, q.height * d] });
     const f = PNG.sync.read(await foto(n)); let vivos = 0, total = 0;
     for (let y = r[1] + r[3] * .3; y < r[1] + r[3] * .6; y += 7) for (let x = r[0] + r[2] * .3; x < r[0] + r[2] * .7; x += 7) {
@@ -29,7 +29,9 @@ const amostra = path.join(__dirname, '../../computador/teste'), PKG = 'tv.minha.
       if (Math.max(...c) - Math.min(...c) > 120) vivos++;
     }
     console.log(`foto ${n}: ${f.width}x${f.height}, player em ${r.map(Math.round)}, cores vivas ${Math.round(100 * vivos / total)}%`);
-    assert(vivos / total > .5, 'o vídeo não aparece');
+    if (vivos / total > .5) return;
+    assert(tentativas > 1, 'o vídeo não aparece');
+    await new Promise(r => setTimeout(r, 700)); await videoVisivel(n, tentativas - 1); // o primeiro quadro pode atrasar
   };
   const abrir = async () => { await sh(`am start -W -n ${PKG}/.Principal --es lista ${base}/lista.m3u`); return (await d.webView({pkg: PKG})).page() };
   await sh(`pm clear ${PKG}`); await sh('settings put secure immersive_mode_confirmations confirmed'); // aviso do Android que cobre a tela
