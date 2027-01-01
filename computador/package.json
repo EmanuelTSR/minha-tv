@@ -1,0 +1,40 @@
+{
+  "name": "minha-tv",
+  "productName": "Minha TV",
+  "version": "1.0.0",
+  "description": "Canais ao vivo e filmes em um aplicativo só",
+  "author": "Minha TV",
+  "private": true,
+  "main": "principal.js",
+  "scripts": {
+    "preparar": "python ../site/gerar_site.py tela.html && node -e \"fs.copyFileSync('../lista.m3u','lista.m3u');fs.copyFileSync('../site/lista.js','lista.js')\"",
+    "start": "npm run preparar && electron .",
+    "teste": "npm run preparar && node teste/teste.js",
+    "windows": "npm run preparar && electron-builder --win portable --x64 --publish never"
+  },
+  "build": {
+    "appId": "tv.minha.app",
+    "files": [
+      "principal.js",
+      "ponte.js",
+      "lista.js",
+      "tela.html",
+      "lista.m3u"
+    ],
+    "electronLanguages": [
+      "pt-BR",
+      "en-US"
+    ],
+    "win": {
+      "signAndEditExecutable": false
+    },
+    "portable": {
+      "artifactName": "MinhaTV.exe"
+    }
+  },
+  "devDependencies": {
+    "electron": "45.8.3",
+    "electron-builder": "26.18.0",
+    "playwright-core": "1.66.1"
+  }
+}

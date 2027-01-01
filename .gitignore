@@ -1,3 +1,14 @@
 __pycache__/
 lista-testada.m3u
 site/index.html
+computador/node_modules/
+computador/dist/
+computador/tela.html
+computador/lista.m3u
+computador/lista.js
+android/.gradle/
+android/build/
+android/app/build/
+android/app/src/main/assets/
+android/local.properties
+android/teste/node_modules/

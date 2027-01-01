@@ -55,11 +55,18 @@ h2 button{margin-left:auto;padding:4px 10px;font-size:14px;font-weight:400}
 .pri{background:var(--cor);color:#101418;font-weight:700}.pri:hover{background:#ffd66b}
 #lado{grid-row:2/4;grid-column:2;overflow-y:auto;background:var(--painel);padding:8px}
 #lado button{display:block;width:100%;text-align:left;background:none;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#lado p{margin:14px 16px 4px;color:var(--fraco);font-size:14px}#filtro{position:sticky;top:0;width:100%;background:var(--fundo);border:1px solid var(--linha);border-radius:8px;padding:10px 14px}
 #lado button:hover{background:var(--tile)}#lado button[aria-current=true]{background:var(--cor);color:#101418;font-weight:700}
 .filme #lado,.filme .pe{display:none}
+.item,nav button,select{scroll-margin:120px 48px 60px}
+#palco:focus{outline:0}
+#faixa{position:absolute;left:0;right:0;bottom:0;padding:40px 32px 24px;background:linear-gradient(transparent,#000c);pointer-events:none}#faixa b{display:block;font-size:24px}
+.nativo,.nativo body,.nativo #tela{background:transparent}.nativo header,.nativo main{visibility:hidden}
+#tela.cheia{display:block}.cheia #palco{position:absolute;inset:0}.cheia #lado,.cheia .topo,.cheia .pe{display:none}
+.cheia.mostra .topo,.cheia.mostra .pe{display:flex;position:absolute;left:0;right:0;z-index:1;background:#101418e6}.cheia.mostra .topo{top:0}.cheia.mostra .pe{bottom:0}
 @media(max-width:800px){
   #tela{grid-template:auto auto auto minmax(0,1fr)/minmax(0,1fr)}#tela.filme{grid-template:auto minmax(0,1fr)/minmax(0,1fr)}
-  #tela:not(.filme) #palco{aspect-ratio:16/9}#lado{grid-row:4;grid-column:1}
+  #tela:not(.filme):not(.cheia) #palco{aspect-ratio:16/9}#lado{grid-row:4;grid-column:1}
   .item{flex-basis:138px}.grade{grid-template-columns:repeat(auto-fill,minmax(130px,1fr))}
   #busca{max-width:none;flex-basis:100%}#aviso{font-size:14px;gap:8px;padding:10px}#aviso button{padding:7px 10px}
   .topo button{padding:10px 12px}
@@ -84,19 +91,28 @@ h2 button{margin-left:auto;padding:4px 10px;font-size:14px;font-weight:400}
     <div id="titulo"><b></b><span></span></div>
     <button id="fav"></button>
   </div>
-  <div id="palco"><div id="aviso" role="status"></div></div>
+  <div id="palco" tabindex="-1"><div id="aviso" role="status"></div><div id="faixa" hidden></div></div>
   <div class="pe">
     <button id="ant">Canal anterior</button><button id="prox">Próximo canal</button><button id="cheia">Tela cheia</button>
   </div>
-  <div id="lado" aria-label="Canais da mesma lista"></div>
+  <div id="lado">
+    <input id="filtro" type="search" placeholder="Buscar nesta lista" aria-label="Buscar nesta lista">
+    <div id="canais"></div>
+  </div>
 </div>
 
 <script>/*HLS*/</script>
+<script>/*LISTA*/</script>
 <script id="dados" type="application/json">/*DADOS*/</script>
 <script>
 'use strict';
 const $ = s => document.querySelector(s);
 const {canais, filmes} = JSON.parse($('#dados').textContent);
+// Só existem nos aplicativos, que leem a lista do dia e abrem o que o navegador recusa.
+// No computador o vídeo toca nesta página; no Android toca no player nativo, atrás dela.
+const nativo = window.nativo, naTv = !!nativo?.tv();
+const app = window.minhaTV || (nativo && {canais: lerLista(nativo.lista())});
+if (app?.canais.length) canais.splice(0, Infinity, ...app.canais);
 const DIA = 864e5, paises = new Intl.DisplayNames(['pt-BR'], {type: 'region'});
 const ler = (k, v) => { try { return JSON.parse(localStorage.getItem('mtv-' + k)) ?? v } catch { return v } };
 const gravar = (k, v) => { try { localStorage.setItem('mtv-' + k, JSON.stringify(v)) } catch {} };
@@ -107,7 +123,7 @@ const el = (tag, props = {}, ...filhos) => { const e = Object.assign(document.cr
 const simples = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
 const nomePais = p => { try { return paises.of(p === 'UK' ? 'GB' : p) } catch { return p } };
 // link http dentro de página https, ou canal que exige cabeçalho próprio: navegador não abre
-const soNoApp = c => !!c.x || (location.protocol === 'https:' && c.u.startsWith('http:'));
+const soNoApp = c => !app && (!!c.x || (location.protocol === 'https:' && c.u.startsWith('http:')));
 const falhou = c => soNoApp(c) || (estado[c.u]?.ok === 0 && Date.now() - estado[c.u].em < DIA);
 const marcar = (c, ok) => { estado[c.u] = {ok: +ok, em: Date.now()}; gravar('estado', estado) };
 const porUrl = new Map(canais.map(c => [c.u, c]));
@@ -202,7 +218,7 @@ function telaAjustes(corpo) {
     const pluto = canais.filter(c => c.pl), outros = canais.filter(c => !c.pl);
     const rodar = async (pendentes, pausa) => {
       for (let c; !t.parar && (c = pendentes.shift());) {
-        if (!soNoApp(c)) marcar(c, await responde(c.u));
+        if (!soNoApp(c)) marcar(c, await responde(c));
         t.feitos++; if (aviso.isConnected) resumo();
         if (pausa) await new Promise(r => setTimeout(r, pausa));
       }
@@ -216,10 +232,13 @@ function telaAjustes(corpo) {
   copia.onclick = async () => { await copiar(canais.filter(falhou).map(c => c.n).join('\n')); copia.textContent = 'Copiado' };
   resumo();
   corpo.append(el('section', {}, el('h2', {textContent: 'Canais que funcionam aqui'}),
-    el('p', {className: 'nota', textContent: 'O teste tenta abrir cada canal na sua internet e leva alguns minutos. Um canal que não abre no navegador ainda pode funcionar no VLC.'}),
+    el('p', {className: 'nota', textContent: 'O teste tenta abrir cada canal na sua internet e leva alguns minutos.' + (app ? '' : ' Um canal que não abre no navegador ainda pode funcionar no VLC.')}),
     el('div', {className: 'barra'}, testar, esc, copia), aviso));
 }
-async function responde(u) {
+let respostas = new Map(), pedido = 0;
+window.aoTestar = (id, ok) => { respostas.get(id)?.(ok); respostas.delete(id) };
+async function responde({u, h}) {
+  if (nativo) return new Promise(ok => { respostas.set(++pedido, ok); nativo.testar(pedido, u, JSON.stringify(h || {})) });
   try {
     const r = await fetch(u, {signal: AbortSignal.timeout(9000)});
     return r.ok && (await r.text()).trimStart().startsWith('#EXTM3U');
@@ -230,8 +249,13 @@ async function copiar(t) {
   catch { const a = el('textarea', {value: t}); ($('#tela').hidden ? document.body : $('#tela')).append(a); a.select(); document.execCommand('copy'); a.remove() }
 }
 
+window.aoPlayer = (tipo, url) => {
+  if (!tocando || tocando.u !== url) return;
+  clearTimeout(relogio); marcar(tocando, tipo === 'tocando');
+  if (tipo === 'tocando') { avisar(''); faixa() } else { nativo.parar(); erro(tocando); if (cheia() && naTv) $('#aviso button').focus() }
+};
 function parar() {
-  clearTimeout(relogio); hls?.destroy(); hls = null;
+  nativo?.parar(); clearTimeout(relogio); hls?.destroy(); hls = null;
   if (video) { video.onplaying = video.onerror = null; video.pause(); video.removeAttribute('src'); video.load() }
   document.querySelectorAll('#palco video,#palco iframe').forEach(e => e.remove()); video = null;
 }
@@ -239,27 +263,62 @@ function avisar(texto, ...botoes) {
   const a = $('#aviso'); a.hidden = !texto;
   a.replaceChildren(el('p', {textContent: texto}), el('div', {}, ...botoes));
 }
+const cheia = () => $('#tela').classList.contains('cheia');
+function telaCheia(sim) {
+  $('#tela').classList.toggle('cheia', sim); $('#cheia').textContent = sim ? 'Sair da tela cheia' : 'Tela cheia';
+  nativo.imersivo(sim); controles(false);
+  if (naTv) { if (sim) $('#palco').focus(); else ($('#canais [aria-current=true]') || $('#voltar')).focus() }
+}
+let some, someFaixa;
+function controles(sim) {
+  clearTimeout(some); $('#tela').classList.toggle('mostra', sim);
+  if (sim) some = setTimeout(() => controles(false), 5000);
+}
+function faixa() {
+  clearTimeout(someFaixa); const f = $('#faixa'); f.hidden = !cheia();
+  f.replaceChildren(el('b', {textContent: tocando.n}), naTv ? 'OK abre a lista. Cima e baixo trocam de canal.' : tocando.g);
+  someFaixa = setTimeout(() => { f.hidden = true }, 5000);
+}
+function voltar() {
+  if (!nativo) return history.back();
+  const filme = $('#tela').classList.contains('filme');
+  if (naTv && !filme && !cheia()) return telaCheia(true);
+  if (!naTv && !filme && cheia()) { nativo.deitar(false); return telaCheia(false) }
+  fechar();
+}
+// botão Voltar do aparelho: devolve false quando é para sair do app
+window.aoVoltar = () => { if ($('#tela').hidden) { if (aba === 'tv' && !grupo && !$('#busca').value) return false; aba = 'tv'; grupo = ''; $('#busca').value = ''; desenhar(); return true } voltar(); return true };
+window.aoZapear = d => { if (!$('#tela').hidden) zapear(d) };
 function mostrarTela(titulo, sub, filme) {
-  if ($('#tela').hidden) { origem = document.activeElement; history.pushState({tela: 1}, '') }
+  if ($('#tela').hidden) { origem = document.activeElement; if (!nativo) history.pushState({tela: 1}, '') }
+  document.documentElement.classList.toggle('nativo', !!nativo && !filme);
   $('#tela').hidden = false; $('#tela').classList.toggle('filme', filme);
   document.body.style.overflow = 'hidden'; $('header').inert = $('#corpo').inert = true;
   $('#titulo b').textContent = titulo; $('#titulo span').textContent = sub; $('#fav').hidden = filme;
+  if (nativo && filme) telaCheia(false);
+  else if (nativo && (naTv || innerWidth > innerHeight)) telaCheia(true);
   if (!$('#tela').contains(document.activeElement)) $('#voltar').focus();
 }
 function abrirFilme(f) {
   parar(); tocando = null; avisar('');
   mostrarTela(f.t, `${f.ano} · ${f.d} · ${f.livre || 'Domínio público'}`, true);
-  $('#palco').prepend(el('iframe', {src: 'https://archive.org/embed/' + encodeURIComponent(f.id), allow: 'fullscreen; autoplay', allowFullscreen: true, title: f.t}));
+  $('#palco').prepend(el('iframe', {src: 'https://archive.org/embed/' + encodeURIComponent(f.id) + (nativo ? '?autoplay=1' : ''), allow: 'fullscreen; autoplay', allowFullscreen: true, title: f.t}));
+  if (naTv) $('#palco iframe').focus();
 }
 function abrirCanal(c, lista) {
-  parar(); tocando = c; fila = lista;
+  parar(); tocando = c; fila = lista; app?.tocando?.(c.u);
   recentes = [c.u, ...recentes.filter(u => u !== c.u)].slice(0, 12); gravar('rec', recentes);
   mostrarTela(c.n, c.g + (c.p === 'BR' ? '' : ' · ' + nomePais(c.p)), false);
   botaoFav();
-  $('#lado').replaceChildren(...lista.map(o => { const b = el('button', {textContent: o.n}); b.setAttribute('aria-current', o === c); b.onclick = () => abrirCanal(o, lista); return b }));
-  const atual = $('#lado [aria-current=true]'); if (atual) $('#lado').scrollTop = atual.offsetTop - $('#lado').offsetTop - 80;
+  if ($('#canais').lista !== lista) { $('#canais').lista = lista; $('#filtro').value = ''; listar() }
+  for (const b of $('#canais').querySelectorAll('button')) b.setAttribute('aria-current', b.canal === c);
+  const atual = $('#canais [aria-current=true]'); if (atual && !$('#lado').contains(document.activeElement)) $('#lado').scrollTop = atual.offsetTop - $('#lado').offsetTop - 120;
   if (soNoApp(c)) return erro(c);
   avisar('Abrindo ' + c.n + '…');
+  if (nativo) {
+    relogio = setTimeout(() => window.aoPlayer('erro', c.u), 25000);
+    return nativo.tocar(c.u, JSON.stringify(c.h || {}));
+  }
   video = el('video', {controls: true, autoplay: true, playsInline: true}); $('#palco').prepend(video);
   const v = video;
   v.onplaying = () => { clearTimeout(relogio); avisar(''); marcar(c, true) };
@@ -271,7 +330,7 @@ function abrirCanal(c, lista) {
     const b = el('button', {className: 'pri', textContent: 'Assistir'}); b.onclick = () => { avisar(''); v.play() };
     avisar(c.n + ' está pronto.', b);
   });
-  if (window.Hls?.isSupported()) {
+  if (window.Hls?.isSupported() && !/\.(ogg|mp3|aac|mp4)(\?|$)/.test(c.u)) {
     let recuperou = false;
     hls = new Hls({maxBufferLength: 30});
     hls.on(Hls.Events.MANIFEST_PARSED, tocar);
@@ -282,37 +341,57 @@ function abrirCanal(c, lista) {
     hls.loadSource(c.u); hls.attachMedia(v);
   } else { v.onerror = falha; v.src = c.u; tocar() }
 }
+function listar() {
+  const q = simples($('#filtro').value.trim()); let g = '';
+  const itens = [];
+  for (const o of fila) {
+    if (!simples(o.n).includes(q)) continue;
+    if (o.g !== g) itens.push(el('p', {textContent: g = o.g}));
+    const b = el('button', {textContent: o.n, canal: o}); b.setAttribute('aria-current', o === tocando); b.onclick = () => abrirCanal(o, fila); itens.push(b);
+  }
+  $('#canais').replaceChildren(...itens);
+}
 function erro(c) {
   const botoes = [];
   const px = el('button', {className: 'pri', textContent: 'Próximo canal'}); px.onclick = () => zapear(1); botoes.push(px);
   if (c.pl) { const b = el('button', {textContent: 'Abrir na Pluto TV'}); b.onclick = () => open('https://pluto.tv/br/live-tv/' + c.pl, '_blank', 'noopener'); botoes.push(b) }
-  const cp = el('button', {textContent: 'Copiar link para o VLC'}); cp.onclick = async () => { await copiar(c.u); cp.textContent = 'Link copiado' }; botoes.push(cp);
-  avisar(soNoApp(c) ? `${c.n} não abre em navegador. Use a sua lista no VLC.` : `${c.n} não abriu. Pode estar fora do ar, bloqueado na sua região ou só funcionar no VLC.`, ...botoes);
+  const cp = el('button', {textContent: 'Copiar link para o VLC'}); cp.onclick = async () => { await copiar(c.u); cp.textContent = 'Link copiado' }; if (!app) botoes.push(cp);
+  avisar(soNoApp(c) ? `${c.n} não abre em navegador. Use a sua lista no VLC.` : `${c.n} não abriu. Pode estar fora do ar, bloqueado na sua região ou ${app ? 'com problema na emissora' : 'só funcionar no VLC'}.`, ...botoes);
 }
 function zapear(d) { if (tocando) { const i = fila.indexOf(tocando); abrirCanal(fila[(i + d + fila.length) % fila.length], fila) } }
 function botaoFav() { const f = favoritos.includes(tocando.u); $('#fav').textContent = f ? 'Tirar dos favoritos' : 'Favoritar' }
 function fechar() {
   parar(); tocando = null; if (document.fullscreenElement) document.exitFullscreen();
+  if (nativo) { telaCheia(false); nativo.deitar(false); document.documentElement.classList.remove('nativo') }
   $('#tela').hidden = true; document.body.style.overflow = ''; $('header').inert = $('#corpo').inert = false;
   const titulo = origem?.title, y = scrollY; desenhar(); scrollTo(0, y);
   [...document.querySelectorAll('.item')].find(b => b.title === titulo)?.focus({preventScroll: true});
 }
 
 document.querySelectorAll('nav button').forEach(b => b.onclick = () => { aba = b.dataset.aba; grupo = ''; $('#busca').value = ''; desenhar(); scrollTo(0, 0) });
-$('#busca').oninput = desenhar;
-$('#voltar').onclick = () => history.back();
+$('#busca').oninput = desenhar; $('#filtro').oninput = listar;
+$('#voltar').onclick = () => voltar();
+if (nativo) {
+  const medir = () => { const r = $('#palco').getBoundingClientRect(), d = devicePixelRatio; nativo.area(r.left * d, r.top * d, r.width * d, r.height * d) };
+  new ResizeObserver(medir).observe($('#palco')); addEventListener('resize', medir);
+  addEventListener('resize', () => { if (!naTv && tocando && !$('#filtro').matches(':focus') && cheia() !== innerWidth > innerHeight) telaCheia(innerWidth > innerHeight) });
+  $('#palco').onclick = e => { if (tocando && !$('#aviso').contains(e.target) && cheia()) naTv ? telaCheia(false) : controles(!$('#tela').classList.contains('mostra')) };
+}
 addEventListener('popstate', () => { if (!$('#tela').hidden) fechar() });
 $('#ant').onclick = () => zapear(-1); $('#prox').onclick = () => zapear(1);
-$('#cheia').onclick = () => { if (video?.requestFullscreen) video.requestFullscreen(); else video?.webkitEnterFullscreen?.() };
+$('#cheia').onclick = () => { if (nativo) { const s = !cheia(); if (!naTv) nativo.deitar(s); return telaCheia(s) } if (video?.requestFullscreen) video.requestFullscreen(); else video?.webkitEnterFullscreen?.() };
 $('#fav').onclick = () => { const u = tocando.u; favoritos = favoritos.includes(u) ? favoritos.filter(x => x !== u) : [...favoritos, u]; gravar('fav', favoritos); botaoFav() };
 
 // Setas do teclado ou do controle remoto: andam pelos botões; no player, cima e baixo trocam de canal
 addEventListener('keydown', e => {
   const aberta = !$('#tela').hidden, a = document.activeElement;
-  if (aberta && e.key === 'Escape') return history.back();
+  if (aberta && e.key === 'Escape') return voltar();
+  if (aberta && naTv && tocando && cheia() && !$('#aviso').contains(a)) {
+    if (e.key === 'Enter' || e.key === 'ArrowLeft' || e.key === 'ArrowRight') { e.preventDefault(); return telaCheia(false) }
+  }
   if (e.key === 'PageUp' || e.key === 'PageDown') { if (aberta && tocando) { e.preventDefault(); zapear(e.key === 'PageUp' ? 1 : -1) } return }
   const dir = {ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1]}[e.key];
-  if (!dir || a.tagName === 'SELECT' || (a.tagName === 'INPUT' && dir[0])) return;
+  if (!dir || (a.tagName === 'SELECT' && !nativo) || (a.tagName === 'INPUT' && dir[0] && a.value)) return;
   if (aberta && tocando && dir[1] && !$('#lado').contains(a) && !$('#aviso').contains(a)) { e.preventDefault(); return zapear(-dir[1]) }
   if (a.tagName === 'VIDEO') return;
   const alvos = [...(aberta ? $('#tela') : document).querySelectorAll('button,input,select,a')].filter(x => x !== a && !x.closest('[hidden],[inert]') && x.offsetParent);
@@ -329,6 +408,8 @@ addEventListener('keydown', e => {
   if (melhor) { e.preventDefault(); melhor.focus(); melhor.scrollIntoView({block: 'nearest', inline: 'nearest'}) }
 });
 desenhar();
+// no aplicativo, já abre tocando: o último canal visto ou a TV Brasil
+if (app && canais.length) abrirCanal(porUrl.get(recentes[0]) || canais.find(c => c.n === 'TV Brasil') || canais[0], canais);
 </script>
 </body>
 </html>

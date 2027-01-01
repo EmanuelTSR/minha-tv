@@ -34,7 +34,7 @@ def main():
     texto = json.dumps(dados, ensure_ascii=False, separators=(",", ":")).replace("<", "\\u003c")
     hls = (AQUI / "hls.min.js").read_text("utf-8").replace("</script", "<\\/script")
     hls = re.sub(r"\n//# sourceMappingURL=.*", "", hls)
-    pagina = (AQUI / "modelo.html").read_text("utf-8").replace("/*HLS*/", hls).replace("/*DADOS*/", texto)
+    pagina = (AQUI / "modelo.html").read_text("utf-8").replace("/*HLS*/", hls).replace("/*LISTA*/", (AQUI / "lista.js").read_text("utf-8")).replace("/*DADOS*/", texto)
     saida = Path(sys.argv[1]) if len(sys.argv) > 1 else AQUI / "index.html"
     saida.write_text(pagina, "utf-8")
     print(f"{saida}: {len(dados['canais'])} canais, {sum(len(g['itens']) for g in dados['filmes'])} filmes, {len(pagina) // 1024} KB")
