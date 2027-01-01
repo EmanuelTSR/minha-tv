@@ -141,6 +141,62 @@
       "id": "AgroMais.br",
       "nome": "AgroMais",
       "url": "https://evpp.mm.uol.com.br/geob_band/agromais/playlist.m3u8"
+    },
+    {
+      "nome": "CAND 0",
+      "url": "https://senado-g2.web.senado.leg.br/live/ramal1580/playlist.m3u8"
+    },
+    {
+      "nome": "CAND 1",
+      "url": "https://stream.senado.gov.br/live/channel2/chunklist.m3u8"
+    },
+    {
+      "nome": "CAND 2",
+      "url": "https://tv02.zas.media:1936/redefamiliaweb/redefamiliaweb/playlist.m3u8"
+    },
+    {
+      "nome": "CAND 3",
+      "url": "http://live.sba1.com/hls-live/liveac/_definst_/liveevent/livestream.m3u8"
+    },
+    {
+      "nome": "CAND 4",
+      "url": "http://srvvenus.canaldoboi.com.br/hls-live/livecb/_definst_/liveevent/livestream.m3u8"
+    },
+    {
+      "nome": "CAND 5",
+      "url": "https://dd8umsy8yf96u.cloudfront.net/live/cnt-curitiba.m3u8"
+    },
+    {
+      "nome": "CAND 6",
+      "url": "https://dd8umsy8yf96u.cloudfront.net/live/cnt-americana.m3u8"
+    },
+    {
+      "nome": "CAND 7",
+      "url": "https://d1s664t39qub1o.cloudfront.net/live/cnt-cuiaba_360p614k/index.m3u8"
+    },
+    {
+      "nome": "CAND 8",
+      "url": "https://streaming2.tvdigitalhd.com.br/tvjustica/tvjustica/playlist.m3u8"
+    },
+    {
+      "nome": "CAND 9",
+      "url": "https://5c65286fc6ace.streamlock.net/cancaonova/CancaoNova.stream_720p/playlist.m3u8"
+    },
+    {
+      "nome": "CAND 10",
+      "url": "https://evpp.mm.uol.com.br/geob_band/bandnews/playlist.m3u8"
+    },
+    {
+      "nome": "CAND 11",
+      "url": "https://evpp.mm.uol.com.br/geob_band/app/playlist.m3u8"
+    },
+    {
+      "nome": "CAND 12",
+      "url": "https://evpp.mm.uol.com.br/geob_band/terraviva/playlist.m3u8"
+    },
+    {
+      "nome": "CAND 13",
+      "url": "http://200.189.113.201/hls/tve.m3u8"
     }
   ]
 }
