@@ -1,7 +1,3 @@
-<<<<<<< HEAD
-site/index.html
-__pycache__/
-=======
 __pycache__/
 lista-testada.m3u
->>>>>>> origin/main
+site/index.html
