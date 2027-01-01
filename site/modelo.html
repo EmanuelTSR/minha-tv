@@ -267,7 +267,7 @@ function avisar(texto, ...botoes) {
 const cheia = () => $('#tela').classList.contains('cheia');
 function telaCheia(sim) {
   $('#tela').classList.toggle('cheia', sim); $('#cheia').textContent = sim ? 'Sair da tela cheia' : 'Tela cheia';
-  nativo.imersivo(sim); controles(false);
+  nativo.imersivo(sim); controles(false); $('#faixa').hidden = true;
   if (naTv) { if (sim) $('#palco').focus(); else ($('#canais [aria-current=true]') || $('#voltar')).focus() }
 }
 let some, someFaixa;
