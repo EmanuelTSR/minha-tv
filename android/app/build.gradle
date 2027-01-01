@@ -1,0 +1,54 @@
+plugins { id 'com.android.application' }
+
+// A chave que assina o app não fica no repositório. MINHA_TV_CHAVE é a pasta com chave.jks e chave.properties.
+def pasta = System.getenv('MINHA_TV_CHAVE')
+def chave = new Properties()
+if (pasta) file("$pasta/chave.properties").withInputStream { chave.load(it) }
+
+android {
+    namespace = 'tv.minha.app'
+    compileSdk = 36
+    defaultConfig {
+        applicationId = 'tv.minha.app'
+        minSdk = 23
+        targetSdk = 34
+        versionCode = 1
+        versionName = '1.0'
+    }
+    compileOptions {
+        sourceCompatibility = JavaVersion.VERSION_17
+        targetCompatibility = JavaVersion.VERSION_17
+    }
+    if (pasta) {
+        signingConfigs {
+            dono {
+                storeFile = file("$pasta/chave.jks")
+                storePassword = chave.senha
+                keyAlias = 'minhatv'
+                keyPassword = chave.senha
+            }
+        }
+    }
+    buildTypes {
+        release {
+            minifyEnabled = true
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt')
+            if (pasta) signingConfig = signingConfigs.dono
+        }
+    }
+}
+
+// A tela e a lista de reserva vêm do resto do repositório.
+def telas = tasks.register('telas', Exec) {
+    def destino = file('src/main/assets')
+    doFirst { destino.mkdirs(); java.nio.file.Files.copy(file('../../lista.m3u').toPath(), new File(destino, 'lista.m3u').toPath(), java.nio.file.StandardCopyOption.REPLACE_EXISTING) }
+    commandLine 'python3', file('../../site/gerar_site.py'), new File(destino, 'tela.html')
+}
+tasks.named('preBuild') { dependsOn telas }
+
+dependencies {
+    def media3 = '1.11.2'
+    implementation "androidx.media3:media3-exoplayer:$media3"
+    implementation "androidx.media3:media3-exoplayer-hls:$media3"
+    implementation "androidx.media3:media3-ui:$media3"
+}

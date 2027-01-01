@@ -262,6 +262,7 @@ function parar() {
 function avisar(texto, ...botoes) {
   const a = $('#aviso'); a.hidden = !texto;
   a.replaceChildren(el('p', {textContent: texto}), el('div', {}, ...botoes));
+  if (naTv && cheia() && !botoes.length) $('#palco').focus();
 }
 const cheia = () => $('#tela').classList.contains('cheia');
 function telaCheia(sim) {
@@ -361,11 +362,11 @@ function erro(c) {
 function zapear(d) { if (tocando) { const i = fila.indexOf(tocando); abrirCanal(fila[(i + d + fila.length) % fila.length], fila) } }
 function botaoFav() { const f = favoritos.includes(tocando.u); $('#fav').textContent = f ? 'Tirar dos favoritos' : 'Favoritar' }
 function fechar() {
-  parar(); tocando = null; if (document.fullscreenElement) document.exitFullscreen();
+  const canal = tocando?.n; parar(); tocando = null; if (document.fullscreenElement) document.exitFullscreen();
   if (nativo) { telaCheia(false); nativo.deitar(false); document.documentElement.classList.remove('nativo') }
   $('#tela').hidden = true; document.body.style.overflow = ''; $('header').inert = $('#corpo').inert = false;
-  const titulo = origem?.title, y = scrollY; desenhar(); scrollTo(0, y);
-  [...document.querySelectorAll('.item')].find(b => b.title === titulo)?.focus({preventScroll: true});
+  const titulo = canal || origem?.title, y = scrollY; desenhar(); scrollTo(0, y);
+  const volta = [...document.querySelectorAll('.item')].find(b => b.title === titulo) || (naTv && $('nav button')); if (volta) volta.focus({preventScroll: !naTv});
 }
 
 document.querySelectorAll('nav button').forEach(b => b.onclick = () => { aba = b.dataset.aba; grupo = ''; $('#busca').value = ''; desenhar(); scrollTo(0, 0) });
@@ -375,7 +376,7 @@ if (nativo) {
   const medir = () => { const r = $('#palco').getBoundingClientRect(), d = devicePixelRatio; nativo.area(r.left * d, r.top * d, r.width * d, r.height * d) };
   new ResizeObserver(medir).observe($('#palco')); addEventListener('resize', medir);
   addEventListener('resize', () => { if (!naTv && tocando && !$('#filtro').matches(':focus') && cheia() !== innerWidth > innerHeight) telaCheia(innerWidth > innerHeight) });
-  $('#palco').onclick = e => { if (tocando && !$('#aviso').contains(e.target) && cheia()) naTv ? telaCheia(false) : controles(!$('#tela').classList.contains('mostra')) };
+  $('#palco').onclick = e => { if (tocando && !e.target.closest('button') && cheia()) naTv ? telaCheia(false) : controles(!$('#tela').classList.contains('mostra')) };
 }
 addEventListener('popstate', () => { if (!$('#tela').hidden) fechar() });
 $('#ant').onclick = () => zapear(-1); $('#prox').onclick = () => zapear(1);
@@ -392,10 +393,11 @@ addEventListener('keydown', e => {
   if (e.key === 'PageUp' || e.key === 'PageDown') { if (aberta && tocando) { e.preventDefault(); zapear(e.key === 'PageUp' ? 1 : -1) } return }
   const dir = {ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1]}[e.key];
   if (!dir || (a.tagName === 'SELECT' && !nativo) || (a.tagName === 'INPUT' && dir[0] && a.value)) return;
-  if (aberta && tocando && dir[1] && !$('#lado').contains(a) && !$('#aviso').contains(a)) { e.preventDefault(); return zapear(-dir[1]) }
+  if (aberta && tocando && dir[1] && !$('#lado').contains(a) && (cheia() || !$('#aviso').contains(a))) { e.preventDefault(); return zapear(-dir[1]) }
   if (a.tagName === 'VIDEO') return;
   const alvos = [...(aberta ? $('#tela') : document).querySelectorAll('button,input,select,a')].filter(x => x !== a && !x.closest('[hidden],[inert]') && x.offsetParent);
-  const r = a === document.body ? {left: 0, right: 0, top: 0, bottom: 0} : a.getBoundingClientRect();
+  if (a === document.body && !aberta) { e.preventDefault(); return $('nav [aria-current]').focus() }
+  const r = a.getBoundingClientRect();
   const mx = (r.left + r.right) / 2, my = (r.top + r.bottom) / 2;
   let melhor, nota = Infinity;
   for (const x of alvos) {
