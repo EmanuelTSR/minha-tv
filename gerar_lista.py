@@ -9,6 +9,7 @@ import io
 import json
 import re
 import sys
+import urllib.error
 import urllib.request
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
@@ -118,6 +119,9 @@ def problema(canal):
         with urllib.request.urlopen(urllib.request.Request(canal["url"], headers=cabecalhos), timeout=15) as r:
             inicio = r.read(4096).lstrip(b"\xef\xbb\xbf \r\n")
             return "" if inicio.startswith(b"#EXTM3U") else "não é uma transmissão"
+    except urllib.error.HTTPError as e:
+        # 429 é limite de acessos do servidor (comum na Pluto TV), não canal fora do ar
+        return "" if e.code == 429 else str(e)
     except Exception as e:
         return str(e) or type(e).__name__
 

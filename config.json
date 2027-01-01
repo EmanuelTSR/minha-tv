@@ -93,54 +93,14 @@
   "mudar_grupo": {},
   "canais_extras": [
     {
-      "id": "TVSenado.br",
-      "nome": "TV Senado",
-      "url": "https://videos.senado.leg.br/live/tvsenado.m3u8"
-    },
-    {
-      "id": "RedeVida.br",
-      "nome": "Rede Vida",
-      "url": "https://cvd1.cds.ebtcvd.net/live-redevida/smil:redevida.smil/playlist.m3u8"
-    },
-    {
       "id": "TVCancaoNova.br",
       "nome": "TV Canção Nova",
-      "url": "https://5c65286fc6ace.streamlock.net/cancaonova/CancaoNova/playlist.m3u8"
+      "url": "https://5c65286fc6ace.streamlock.net/cancaonova/CancaoNova.stream_720p/playlist.m3u8"
     },
     {
-      "id": "CanalRural.br",
-      "nome": "Canal Rural",
-      "url": "https://607d2a1a47b1f.streamlock.net/crur/smil:canalrural.smil/playlist.m3u8"
-    },
-    {
-      "id": "NovoTempo.br",
-      "nome": "TV Novo Tempo",
-      "url": "https://stream.live.novotempo.com/tv/smil:tvnovotempo.smil/playlist.m3u8"
-    },
-    {
-      "id": "RedeFamilia.br",
-      "nome": "Rede Família",
-      "url": "https://5a1c76baf08c0.streamlock.net/familia/smil:familia.smil/playlist.m3u8"
-    },
-    {
-      "id": "CanaldoBoi.br",
-      "nome": "Canal do Boi",
-      "url": "http://live.sba1.com/hls-live/livecb/_definst_/liveevent/livestream.m3u8"
-    },
-    {
-      "id": "CanalFutura.br",
-      "nome": "Canal Futura",
-      "url": "https://video.futura.org/live/futura.m3u8"
-    },
-    {
-      "id": "TVJustica.br",
-      "nome": "TV Justiça",
-      "url": "https://streaming.tse.jus.br/live/tvjustica/playlist.m3u8"
-    },
-    {
-      "id": "AgroMais.br",
-      "nome": "AgroMais",
-      "url": "https://evpp.mm.uol.com.br/geob_band/agromais/playlist.m3u8"
+      "id": "TVParanaTurismo.br",
+      "nome": "TV Paraná Turismo",
+      "url": "http://200.189.113.201/hls/tve.m3u8"
     }
   ]
 }
