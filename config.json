@@ -2,18 +2,145 @@
   "link_do_guia": "https://raw.githubusercontent.com/matthuisman/i.mjh.nz/master/PlutoTV/br.xml.gz",
   "minimo_de_canais": 200,
   "remover_canais": [
-    "AXN.br", "Combate.br", "ESPN.br", "ESPN3.br", "ESPN4.br", "GNT.br", "GloboNews.br", "Gloob.br",
-    "GloboplayNovelas.br", "History.br", "SonyChannel.br", "SonyMovies.br", "SporTV2.br", "SporTV3.br",
-    "BandSports.br", "Arte1.br", "TelecineAction.br", "TelecineCult.br", "TelecineFun.br",
-    "TelecinePremium.br", "TelecineTouch.br", "RedeGlobo.br", "TVGloboBrasilia.br", "TVGloboSaoPaulo.br",
-    "TVBahia.br", "ComedyCentralBrasil.br", "Nickelodeon.br", "NickOnline.br", "NickOnlineBobEsponja.br",
-    "Tooncast.us", "TooncastBrasil.br", "TVSeries.br"
+    "AXN.br",
+    "Combate.br",
+    "ESPN.br",
+    "ESPN3.br",
+    "ESPN4.br",
+    "GNT.br",
+    "GloboNews.br",
+    "Gloob.br",
+    "GloboplayNovelas.br",
+    "History.br",
+    "SonyChannel.br",
+    "SonyMovies.br",
+    "SporTV2.br",
+    "SporTV3.br",
+    "BandSports.br",
+    "Arte1.br",
+    "TelecineAction.br",
+    "TelecineCult.br",
+    "TelecineFun.br",
+    "TelecinePremium.br",
+    "TelecineTouch.br",
+    "RedeGlobo.br",
+    "TVGloboBrasilia.br",
+    "TVGloboSaoPaulo.br",
+    "TVBahia.br",
+    "ComedyCentralBrasil.br",
+    "Nickelodeon.br",
+    "NickOnline.br",
+    "NickOnlineBobEsponja.br",
+    "Tooncast.us",
+    "TooncastBrasil.br",
+    "TVSeries.br",
+    "AXN.pt",
+    "AXNMovies.pt",
+    "DisneyChannel.pt",
+    "DisneyChannelLatinAmerica.ar",
+    "SportTV1.pt",
+    "SportTV2.pt",
+    "SportTV3.pt",
+    "SportTV4.pt",
+    "SportTV5.pt",
+    "SportTV6.pt",
+    "SportTV7.pt",
+    "Eurosport1.fr",
+    "Eurosport2.fr",
+    "Eurochannel.uk",
+    "JimJamEurope.uk",
+    "AELatinAmerica.us",
+    "CartoonNetwork.us",
+    "CartoonNetworkLatinAmerica.us",
+    "CartoonitoLatinAmerica.us",
+    "DiscoveryKidsLatinAmerica.us",
+    "DiscoveryScienceLatinAmerica.us",
+    "DiscoveryTurboLatinAmerica.us",
+    "DiscoveryWorld.us",
+    "DreamWorksChannelLatinAmerica.us",
+    "FoodNetworkLatinAmerica.us",
+    "History2LatinAmerica.us",
+    "LifetimeLatinAmerica.us",
+    "StudioUniversalLatinAmerica.us",
+    "TBS.us",
+    "TNT.us",
+    "TCMLatinAmerica.us",
+    "TLCLatinAmerica.us",
+    "TNTLatinAmerica.us"
   ],
   "remover_servidores": [
-    "nxplay.com.br", "netplaygo.com.br", "cdntvms.com.br", "satlabscloud.com.br", "sua.tv",
-    "x1co.com.br", "x1colegal.com", "duckdns.org"
+    "nxplay.com.br",
+    "netplaygo.com.br",
+    "cdntvms.com.br",
+    "satlabscloud.com.br",
+    "sua.tv",
+    "x1co.com.br",
+    "x1colegal.com",
+    "duckdns.org",
+    "dyndns.org",
+    "onnethn.com",
+    "github.com",
+    "raw.githubusercontent.com"
   ],
   "permitir_servidores_por_ip": false,
+  "preferir_servidores": [
+    "rtp.pt",
+    "ebc.com.br",
+    "leg.br",
+    "uol.com.br",
+    "tvm.co.mz"
+  ],
   "mudar_grupo": {},
-  "canais_extras": []
+  "canais_extras": [
+    {
+      "id": "TVSenado.br",
+      "nome": "TV Senado",
+      "url": "https://videos.senado.leg.br/live/tvsenado.m3u8"
+    },
+    {
+      "id": "RedeVida.br",
+      "nome": "Rede Vida",
+      "url": "https://cvd1.cds.ebtcvd.net/live-redevida/smil:redevida.smil/playlist.m3u8"
+    },
+    {
+      "id": "TVCancaoNova.br",
+      "nome": "TV Canção Nova",
+      "url": "https://5c65286fc6ace.streamlock.net/cancaonova/CancaoNova/playlist.m3u8"
+    },
+    {
+      "id": "CanalRural.br",
+      "nome": "Canal Rural",
+      "url": "https://607d2a1a47b1f.streamlock.net/crur/smil:canalrural.smil/playlist.m3u8"
+    },
+    {
+      "id": "NovoTempo.br",
+      "nome": "TV Novo Tempo",
+      "url": "https://stream.live.novotempo.com/tv/smil:tvnovotempo.smil/playlist.m3u8"
+    },
+    {
+      "id": "RedeFamilia.br",
+      "nome": "Rede Família",
+      "url": "https://5a1c76baf08c0.streamlock.net/familia/smil:familia.smil/playlist.m3u8"
+    },
+    {
+      "id": "CanaldoBoi.br",
+      "nome": "Canal do Boi",
+      "url": "http://live.sba1.com/hls-live/livecb/_definst_/liveevent/livestream.m3u8"
+    },
+    {
+      "id": "CanalFutura.br",
+      "nome": "Canal Futura",
+      "url": "https://video.futura.org/live/futura.m3u8"
+    },
+    {
+      "id": "TVJustica.br",
+      "nome": "TV Justiça",
+      "url": "https://streaming.tse.jus.br/live/tvjustica/playlist.m3u8"
+    },
+    {
+      "id": "AgroMais.br",
+      "nome": "AgroMais",
+      "url": "https://evpp.mm.uol.com.br/geob_band/agromais/playlist.m3u8"
+    }
+  ]
 }

@@ -27,6 +27,8 @@ GRUPOS = [  # a primeira categoria que o canal tiver define o grupo
     ("cooking", "Estilo de vida"), ("lifestyle", "Estilo de vida"),
 ]
 PADRAO = "TV aberta e variedades"
+LUSOFONOS = {"PT": "Portugal", "AO": "África e Ásia", "MZ": "África e Ásia", "CV": "África e Ásia",
+             "GW": "África e Ásia", "ST": "África e Ásia", "TL": "África e Ásia", "MO": "África e Ásia"}
 
 
 def baixar(url):
@@ -50,16 +52,45 @@ def ler_m3u(texto):
             info = None
 
 
+def em_portugues(dados):
+    """Links do mundo todo cujo sinal é em português."""
+    sinais = {}
+    for r in csv.DictReader(io.StringIO(baixar(f"{RAW}/database/master/data/feeds.csv"))):
+        idiomas = r["languages"].split(";")
+        pais = dados.get(r["channel"], {}).get("country")
+        if idiomas == ["por"] or ("por" in idiomas and (pais == "BR" or pais in LUSOFONOS)):
+            sinais[r["channel"], r["id"]] = True
+            if r["is_main"] == "TRUE":
+                sinais[r["channel"], None] = True
+    for s in json.loads(baixar(f"{RAW}/api/gh-pages/streams.json")):
+        if (s["channel"], s["feed"] or None) in sinais:
+            opcoes = []
+            if s["referrer"]:
+                opcoes.append("#EXTVLCOPT:http-referrer=" + s["referrer"])
+            if s["user_agent"]:
+                opcoes.append("#EXTVLCOPT:http-user-agent=" + s["user_agent"])
+            nome = s["title"] + "".join(f" [{x}]" for x in s["labels"] or [])
+            yield {"id": s["channel"], "nome": nome, "atributos": {}, "opcoes": opcoes, "url": s["url"]}
+
+
+def do_servidor(url, servidores):
+    host = urlsplit(url).hostname or ""
+    return any(host == s or host.endswith("." + s) for s in servidores)
+
+
 def servidor_recusado(url, config):
     host = urlsplit(url).hostname or ""
     if re.fullmatch(r"[\d.]+", host) and not config["permitir_servidores_por_ip"]:
         return True
-    return any(host == s or host.endswith("." + s) for s in config["remover_servidores"])
+    return do_servidor(url, config["remover_servidores"])
 
 
-def grupo(canal, categorias, config):
+def grupo(canal, registro, config):
     if canal["id"] in config["mudar_grupo"]:
         return config["mudar_grupo"][canal["id"]]
+    if registro.get("country") in LUSOFONOS:
+        return LUSOFONOS[registro["country"]]
+    categorias = registro.get("categories", "").split(";")
     for chave, nome in GRUPOS:
         if chave in categorias:
             return nome
@@ -98,8 +129,9 @@ def main():
             logos.setdefault(r["channel"], r["url"])
 
     escolhidos, fora = {}, set()
-    for fonte in FONTES:
-        for c in ler_m3u(baixar(f"{RAW}/iptv/master/streams/{fonte}")):
+    fontes = [ler_m3u(baixar(f"{RAW}/iptv/master/streams/{f}")) for f in FONTES] + [em_portugues(dados)]
+    for fonte in fontes:
+        for c in fonte:
             m = re.search(r"/plu-([0-9a-f]+)\.m3u8", c["url"])
             c["pluto"] = m[1] if m else ""
             chave = c["id"] or c["nome"]
@@ -108,19 +140,22 @@ def main():
                     or servidor_recusado(c["url"], config)):
                 fora.add(chave)
                 continue
-            # fica o primeiro link HTTPS e 24/7 de cada canal
-            c["nota"] = (c["url"].startswith("https"), "[Not 24/7]" not in c["nome"])
+            # fica um link por canal: de preferência o oficial, depois HTTPS, depois 24/7
+            c["nota"] = (do_servidor(c["url"], config["preferir_servidores"]),
+                         c["url"].startswith("https"), "[Not 24/7]" not in c["nome"])
             if chave in escolhidos and escolhidos[chave]["nota"] >= c["nota"]:
                 continue
-            c["grupo"] = grupo(c, registro.get("categories", "").split(";"), config)
+            c["grupo"] = grupo(c, registro, config)
             c["logo"] = logos.get(c["id"], "")
             if not c["logo"] and c["pluto"]:
                 c["logo"] = f'https://images.pluto.tv/channels/{c["pluto"]}/colorLogoPNG.png'
             c["nome"] = re.sub(r"\s*(\(\d+[pi]\)|\[[^\]]+\])", "", c["nome"]).strip()
             escolhidos[chave] = c
-    for e in config["canais_extras"]:  # {"nome", "url", "grupo", "logo"}
-        escolhidos[e["nome"]] = {"id": "", "pluto": "", "atributos": {}, "opcoes": [], "logo": "",
-                                 "grupo": "Meus canais", **e}
+    for e in config["canais_extras"]:  # {"nome", "url"} e, se quiser, "id", "grupo" e "logo"
+        c = {"id": "", "pluto": "", "atributos": {}, "opcoes": [], "logo": logos.get(e.get("id"), ""), **e}
+        if "grupo" not in e:
+            c["grupo"] = grupo(c, dados[c["id"]], config) if c["id"] in dados else "Meus canais"
+        escolhidos[c["id"] or c["nome"]] = c
 
     canais = sorted(escolhidos.values(), key=lambda c: (c["grupo"], c["nome"].casefold()))
     if len(canais) < config["minimo_de_canais"]:
@@ -132,6 +167,9 @@ def main():
         with ThreadPoolExecutor(20) as p:
             bons = [c for c, ok in zip(canais, p.map(responde, canais)) if ok]
         (PASTA / "lista-testada.m3u").write_text(montar(bons, config), "utf-8")
+        for c in canais:
+            if c not in bons:
+                print("sem resposta:", c["nome"], c["url"])
         print(f"lista-testada.m3u: {len(bons)} de {len(canais)} links responderam")
 
 
