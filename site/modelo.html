@@ -198,13 +198,16 @@ function telaAjustes(corpo) {
   testar.onclick = async () => {
     if (teste) { teste.parar = true; return }
     const t = teste = {feitos: 0}; testar.textContent = 'Parar teste';
-    const pendentes = canais.slice();
-    await Promise.all(Array.from({length: 8}, async () => {
+    // a Pluto TV recusa muitos pedidos juntos: vai um por vez, com pausa
+    const pluto = canais.filter(c => c.pl), outros = canais.filter(c => !c.pl);
+    const rodar = async (pendentes, pausa) => {
       for (let c; !t.parar && (c = pendentes.shift());) {
         if (!soNoApp(c)) marcar(c, await responde(c.u));
         t.feitos++; if (aviso.isConnected) resumo();
+        if (pausa) await new Promise(r => setTimeout(r, pausa));
       }
-    }));
+    };
+    await Promise.all([rodar(pluto, 1000), ...Array.from({length: 8}, () => rodar(outros, 0))]);
     teste = null; if (aba === 'ajustes' && !$('#busca').value) desenhar();
   };
   const esc = el('button', {textContent: esconder ? 'Mostrar os que não abriram' : 'Esconder os que não abriram'});
