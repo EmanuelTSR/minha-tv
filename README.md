@@ -19,3 +19,9 @@ Lista M3U de canais do Brasil, gerada a partir do [iptv-org](https://github.com/
 `python3 gerar_lista.py --testar` cria `lista-testada.m3u` só com os links que responderam na sua internet.
 
 O guia de programação cobre só os canais da Pluto TV.
+
+## Site
+
+`python3 site/gerar_site.py` cria `site/index.html`, uma página só com os canais de `lista.m3u`, busca, favoritos, player e os filmes de `site/filmes.json` (domínio público ou licença aberta, no Internet Archive).
+
+O player usa [hls.js](https://github.com/video-dev/hls.js) 1.7.5 (licença Apache 2.0, em `site/hls.LICENSE.txt`).

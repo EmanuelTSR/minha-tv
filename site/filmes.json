@@ -1,0 +1,32 @@
+[
+  {"grupo": "Comédias do cinema mudo", "itens": [
+    {"id": "TheGeneral", "t": "A General", "ano": 1926, "d": "Buster Keaton", "s": "Maquinista atravessa a guerra para recuperar sua locomotiva."},
+    {"id": "sherlock-jr.-1924", "t": "Sherlock Jr.", "ano": 1924, "d": "Buster Keaton", "s": "Projecionista sonha que é um grande detetive."},
+    {"id": "steamboat-bill-jr_1928", "t": "Marinheiro de Encomenda", "ano": 1928, "d": "Buster Keaton", "s": "O filho desajeitado de um capitão enfrenta um ciclone."},
+    {"id": "silent-safety-last", "t": "O Homem-Mosca", "ano": 1923, "d": "Harold Lloyd", "s": "Vendedor escala um prédio para impressionar a noiva."},
+    {"id": "TheImmigrant", "t": "O Imigrante", "ano": 1917, "d": "Charles Chaplin", "s": "Carlitos chega à América sem um tostão."},
+    {"id": "silent-easy-street", "t": "Rua da Paz", "ano": 1917, "d": "Charles Chaplin", "s": "Carlitos vira policial na rua mais perigosa da cidade."}
+  ]},
+  {"grupo": "Terror e ficção científica", "itens": [
+    {"id": "nosferatu_201508", "t": "Nosferatu", "ano": 1922, "d": "F. W. Murnau", "s": "O vampiro que definiu o cinema de terror."},
+    {"id": "silent-the-cabinet-of-dr-caligari", "t": "O Gabinete do Dr. Caligari", "ano": 1920, "d": "Robert Wiene", "s": "Um hipnotizador e uma série de crimes misteriosos."},
+    {"id": "ThePhantomoftheOpera", "t": "O Fantasma da Ópera", "ano": 1925, "d": "Lon Chaney", "s": "Uma figura mascarada assombra a Ópera de Paris."},
+    {"id": "MetropolisGriggsMoviedrome", "t": "Metrópolis", "ano": 1927, "d": "Fritz Lang", "s": "Uma cidade do futuro dividida entre ricos e operários."},
+    {"id": "Levoyagedanslalune", "t": "Viagem à Lua", "ano": 1902, "d": "Georges Méliès", "s": "O primeiro grande passeio do cinema ao espaço."}
+  ]},
+  {"grupo": "Suspense e clássicos falados", "itens": [
+    {"id": "HisGirlFriday", "t": "Jejum de Amor", "ano": 1940, "d": "Howard Hawks", "s": "Editor faz de tudo para não perder a ex-mulher e melhor repórter."},
+    {"id": "Detour", "t": "Curva do Destino", "ano": 1945, "d": "Edgar G. Ulmer", "s": "Uma carona muda a vida de um pianista."},
+    {"id": "TheStranger_0", "t": "O Estranho", "ano": 1946, "d": "Orson Welles", "s": "Investigador procura um nazista escondido numa cidade pacata."},
+    {"id": "the-hitch-hiker-1953-film-noir", "t": "O Mundo Odeia-me", "ano": 1953, "d": "Ida Lupino", "s": "Dois amigos dão carona a um assassino."},
+    {"id": "the-lady-vanishes-1938", "t": "A Dama Oculta", "ano": 1938, "d": "Alfred Hitchcock", "s": "Uma senhora some de um trem e ninguém admite tê-la visto."},
+    {"id": "o-encouracado-potemkin", "t": "O Encouraçado Potemkin", "ano": 1925, "d": "Serguei Eisenstein", "s": "Marinheiros se revoltam contra os oficiais."}
+  ]},
+  {"grupo": "Animações", "itens": [
+    {"id": "BigBuckBunny_124", "t": "Big Buck Bunny", "ano": 2008, "d": "Blender Foundation", "s": "Um coelho gigante se vinga de três encrenqueiros.", "livre": "Creative Commons"},
+    {"id": "Sintel", "t": "Sintel", "ano": 2010, "d": "Blender Foundation", "s": "Uma jovem procura seu dragão perdido.", "livre": "Creative Commons"},
+    {"id": "ElephantsDream", "t": "Elephants Dream", "ano": 2006, "d": "Blender Foundation", "s": "Dois homens exploram uma máquina sem fim.", "livre": "Creative Commons"},
+    {"id": "gullivers_travels1939", "t": "As Viagens de Gulliver", "ano": 1939, "d": "Fleischer Studios", "s": "Gulliver naufraga na terra dos pequeninos."},
+    {"id": "superman_1941", "t": "Superman", "ano": 1941, "d": "Fleischer Studios", "s": "O primeiro desenho animado do herói."}
+  ]}
+]

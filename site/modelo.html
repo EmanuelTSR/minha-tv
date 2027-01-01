@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex">
+<title>Minha TV</title>
+<style>
+:root{--fundo:#101418;--painel:#1a2026;--tile:#252d35;--linha:#36414b;--texto:#f2f0ea;--fraco:#a7b0b8;--cor:#ffc83d;--erro:#ff8a73;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--fundo);color:var(--texto);font:16px/1.45 system-ui,"Segoe UI",Roboto,sans-serif}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;background:var(--tile);border:0;border-radius:8px;padding:10px 16px}
+button:hover{background:var(--linha)}
+:focus-visible{outline:3px solid var(--cor);outline-offset:2px}
+[hidden]{display:none!important}
+header{position:sticky;top:0;z-index:5;display:flex;flex-wrap:wrap;align-items:center;gap:10px 20px;padding:12px clamp(16px,4vw,48px);background:var(--fundo);border-bottom:1px solid var(--linha)}
+h1{font-size:22px;margin:0;font-weight:800;letter-spacing:-.02em}
+nav{display:flex;gap:4px}
+nav button{background:none;color:var(--fraco);padding:8px 12px}
+nav button[aria-current=page]{color:var(--fundo);background:var(--cor);font-weight:700}
+#busca{flex:1 1 200px;min-width:0;max-width:420px;margin-left:auto;background:var(--painel);border:1px solid var(--linha);border-radius:8px;padding:10px 14px}
+main{padding:20px 0 60px}
+.barra{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:0 clamp(16px,4vw,48px) 8px;color:var(--fraco)}
+.barra select{background:var(--painel);border:1px solid var(--linha);border-radius:8px;padding:10px}
+section{margin:22px 0}
+h2{font-size:19px;margin:0 clamp(16px,4vw,48px) 6px;display:flex;gap:10px;align-items:baseline}
+h2 small{color:var(--fraco);font-weight:400;font-size:14px}
+h2 button{margin-left:auto;padding:4px 10px;font-size:14px;font-weight:400}
+.fila{display:flex;gap:14px;overflow-x:auto;padding:8px clamp(16px,4vw,48px) 12px;scroll-padding:0 48px;scrollbar-width:thin;scrollbar-color:var(--linha) transparent}
+.grade{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:18px 14px;padding:8px clamp(16px,4vw,48px)}
+.item{flex:0 0 176px;min-width:0;background:none;padding:0;text-align:left;border-radius:10px}
+.item:hover{background:none}
+.capa{display:flex;align-items:center;justify-content:center;aspect-ratio:16/9;background:var(--tile);border-radius:10px;padding:14px;overflow:hidden;position:relative;font-weight:700;text-align:center;line-height:1.2}
+.item:hover .capa{background:var(--linha)}
+.capa img{max-width:100%;max-height:100%;object-fit:contain}
+.filme .capa{padding:0}.filme .capa img{width:100%;height:100%;object-fit:cover}
+.nome{display:block;margin-top:7px;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sub{display:block;font-size:13px;color:var(--fraco);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.falhou .capa{opacity:.4}.falhou .sub{color:var(--erro)}
+.vazio,.nota{padding:0 clamp(16px,4vw,48px);color:var(--fraco);max-width:75ch}
+.nota a,.links a{color:var(--cor)}
+.links{list-style:none;padding:0 clamp(16px,4vw,48px);margin:8px 0;max-width:75ch}
+.links li{padding:10px 0;border-bottom:1px solid var(--linha)}
+#tela{position:fixed;inset:0;z-index:10;background:#000;display:grid;grid-template:auto minmax(0,1fr) auto/minmax(0,1fr) 300px}
+#tela.filme{grid-template-columns:minmax(0,1fr) 0}
+.topo,.pe{display:flex;gap:10px;align-items:center;padding:10px 16px;background:var(--painel);min-width:0}
+.topo{grid-column:1/-1}
+#titulo{min-width:0;flex:1}#titulo b,#titulo span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#titulo span{color:var(--fraco);font-size:14px}
+#palco{position:relative;min-height:0}
+#palco video,#palco iframe{width:100%;height:100%;border:0;display:block;background:#000}
+#aviso{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;padding:20px;background:#000c}
+#aviso p{margin:0;max-width:46ch}#aviso div{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+.pri{background:var(--cor);color:#101418;font-weight:700}.pri:hover{background:#ffd66b}
+#lado{grid-row:2/4;grid-column:2;overflow-y:auto;background:var(--painel);padding:8px}
+#lado button{display:block;width:100%;text-align:left;background:none;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#lado button:hover{background:var(--tile)}#lado button[aria-current=true]{background:var(--cor);color:#101418;font-weight:700}
+.filme #lado,.filme .pe{display:none}
+@media(max-width:800px){
+  #tela{grid-template:auto auto auto minmax(0,1fr)/minmax(0,1fr)}#tela.filme{grid-template:auto minmax(0,1fr)/minmax(0,1fr)}
+  #tela:not(.filme) #palco{aspect-ratio:16/9}#lado{grid-row:4;grid-column:1}
+  .item{flex-basis:138px}.grade{grid-template-columns:repeat(auto-fill,minmax(130px,1fr))}
+  #busca{max-width:none;flex-basis:100%}#aviso{font-size:14px;gap:8px;padding:10px}#aviso button{padding:7px 10px}
+  .topo button{padding:10px 12px}
+}
+</style>
+</head>
+<body>
+<header>
+  <h1>Minha TV</h1>
+  <nav aria-label="Seções">
+    <button data-aba="tv" aria-current="page">Ao vivo</button>
+    <button data-aba="filmes">Filmes</button>
+    <button data-aba="ajustes">Ajustes</button>
+  </nav>
+  <input id="busca" type="search" placeholder="Buscar canal ou filme" aria-label="Buscar canal ou filme">
+</header>
+<main id="corpo"></main>
+
+<div id="tela" role="dialog" aria-modal="true" aria-labelledby="titulo" hidden>
+  <div class="topo">
+    <button id="voltar">Voltar</button>
+    <div id="titulo"><b></b><span></span></div>
+    <button id="fav"></button>
+  </div>
+  <div id="palco"><div id="aviso" role="status"></div></div>
+  <div class="pe">
+    <button id="ant">Canal anterior</button><button id="prox">Próximo canal</button><button id="cheia">Tela cheia</button>
+  </div>
+  <div id="lado" aria-label="Canais da mesma lista"></div>
+</div>
+
+<script>/*HLS*/</script>
+<script id="dados" type="application/json">/*DADOS*/</script>
+<script>
+'use strict';
+const $ = s => document.querySelector(s);
+const {canais, filmes} = JSON.parse($('#dados').textContent);
+const DIA = 864e5, paises = new Intl.DisplayNames(['pt-BR'], {type: 'region'});
+const ler = (k, v) => { try { return JSON.parse(localStorage.getItem('mtv-' + k)) ?? v } catch { return v } };
+const gravar = (k, v) => { try { localStorage.setItem('mtv-' + k, JSON.stringify(v)) } catch {} };
+let favoritos = ler('fav', []), recentes = ler('rec', []), estado = ler('estado', {}), esconder = ler('esconder', false);
+let aba = 'tv', grupo = '', hls, video, relogio, tocando, fila = [], origem, teste;
+
+const el = (tag, props = {}, ...filhos) => { const e = Object.assign(document.createElement(tag), props); e.append(...filhos); return e };
+const simples = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+const nomePais = p => { try { return paises.of(p === 'UK' ? 'GB' : p) } catch { return p } };
+// link http dentro de página https, ou canal que exige cabeçalho próprio: navegador não abre
+const soNoApp = c => !!c.x || (location.protocol === 'https:' && c.u.startsWith('http:'));
+const falhou = c => soNoApp(c) || (estado[c.u]?.ok === 0 && Date.now() - estado[c.u].em < DIA);
+const marcar = (c, ok) => { estado[c.u] = {ok: +ok, em: Date.now()}; gravar('estado', estado) };
+const porUrl = new Map(canais.map(c => [c.u, c]));
+const primeiros = ['TV aberta e variedades', 'Notícias', 'Esportes', 'Filmes', 'Séries', 'Infantil', 'Animação'];
+const posicao = g => (primeiros.indexOf(g) + 1) || 99;
+canais.sort((a, b) => posicao(a.g) - posicao(b.g));
+const visiveis = () => canais.filter(c => !(esconder && falhou(c)));
+
+function capa(src, nome) {
+  const caixa = el('span', {className: 'capa'}, nome);
+  if (src) {
+    const img = el('img', {loading: 'lazy', alt: '', src});
+    img.onerror = () => caixa.replaceChildren(nome);
+    caixa.replaceChildren(img);
+  }
+  return caixa;
+}
+function itemCanal(c, lista) {
+  const sub = soNoApp(c) ? 'Só no VLC' : falhou(c) ? 'Não abriu' : c.p === 'BR' ? c.g : nomePais(c.p);
+  const b = el('button', {className: 'item' + (falhou(c) ? ' falhou' : ''), title: c.n}, capa(c.l, c.n),
+    el('span', {className: 'nome', textContent: c.n}), el('span', {className: 'sub', textContent: sub}));
+  b.onclick = () => abrirCanal(c, lista);
+  return b;
+}
+function itemFilme(f) {
+  const b = el('button', {className: 'item filme', title: f.s}, capa('https://archive.org/services/img/' + f.id, f.t),
+    el('span', {className: 'nome', textContent: f.t}), el('span', {className: 'sub', textContent: f.ano + ' · ' + f.d}));
+  b.onclick = () => abrirFilme(f);
+  return b;
+}
+function secao(nome, itens, extra, emGrade) {
+  const h = el('h2', {}, nome, el('small', {textContent: itens.length}));
+  if (extra) h.append(extra);
+  return el('section', {}, h, el('div', {className: emGrade ? 'grade' : 'fila'}, ...itens));
+}
+
+function desenhar() {
+  const corpo = $('#corpo'), q = simples($('#busca').value.trim());
+  document.querySelectorAll('nav button').forEach(b => b.dataset.aba === aba && !q ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current'));
+  corpo.replaceChildren();
+  if (q) {
+    // primeiro quem tem o texto no nome, começando pelos que iniciam com ele; depois os da categoria
+    const ordem = c => { const i = simples(c.n).indexOf(q); return i === 0 ? 0 : i > 0 ? 1 : simples(c.g).includes(q) ? 2 : 3 };
+    const cs = visiveis().filter(c => ordem(c) < 3).sort((a, b) => ordem(a) - ordem(b));
+    const fs = filmes.flatMap(g => g.itens).filter(f => simples(f.t + ' ' + f.d).includes(q));
+    if (cs.length) corpo.append(secao('Canais', cs.map(c => itemCanal(c, cs)), null, true));
+    if (fs.length) corpo.append(secao('Filmes', fs.map(itemFilme), null, true));
+    if (!cs.length && !fs.length) corpo.append(el('p', {className: 'vazio', textContent: 'Nada encontrado. Tente só uma parte do nome.'}));
+  } else if (aba === 'filmes') telaFilmes(corpo);
+  else if (aba === 'ajustes') telaAjustes(corpo);
+  else telaTv(corpo);
+}
+function telaTv(corpo) {
+  const todos = visiveis(), grupos = [...new Set(todos.map(c => c.g))];
+  if (!grupos.includes(grupo)) grupo = '';
+  const sg = el('select', {ariaLabel: 'Categoria'}, new Option('Todas as categorias', ''), ...grupos.map(g => new Option(g, g)));
+  sg.value = grupo; sg.onchange = () => { grupo = sg.value; desenhar() };
+  corpo.append(el('div', {className: 'barra'}, sg, `${todos.length} ${todos.length === 1 ? 'canal' : 'canais'}`));
+  if (grupo) { const l = todos.filter(c => c.g === grupo); corpo.append(secao(grupo, l.map(c => itemCanal(c, l)), null, true)); return }
+  const pega = us => us.map(u => porUrl.get(u)).filter(c => c && todos.includes(c));
+  for (const [nome, l] of [['Favoritos', pega(favoritos)], ['Vistos por último', pega(recentes)]])
+    if (l.length) corpo.append(secao(nome, l.map(c => itemCanal(c, l))));
+  for (const g of grupos) {
+    const l = todos.filter(c => c.g === g);
+    const b = el('button', {textContent: 'Ver todos', ariaLabel: 'Ver todos: ' + g});
+    b.onclick = () => { grupo = g; desenhar(); scrollTo(0, 0) };
+    corpo.append(secao(g, l.map(c => itemCanal(c, l)), b));
+  }
+}
+function telaFilmes(corpo) {
+  corpo.append(el('p', {className: 'nota', textContent: 'Filmes antigos em domínio público no Brasil e animações de licença aberta, direto do Internet Archive. A maioria não tem legenda em português.'}));
+  for (const g of filmes) corpo.append(secao(g.grupo, g.itens.map(itemFilme)));
+  const oficiais = [
+    ['Tela Brasil', 'https://www.gov.br/pt-br/servicos/assistir-a-obras-audiovisuais-brasileiras-na-plataforma-tela-brasil', 'filmes brasileiros, do Ministério da Cultura'],
+    ['Itaú Cultural Play', 'https://www.itauculturalplay.com.br', 'cinema brasileiro'],
+    ['Libreflix', 'https://libreflix.org', 'produções independentes'],
+    ['Pluto TV', 'https://pluto.tv/br/on-demand', 'filmes e séries dublados, com anúncios']];
+  corpo.append(el('section', {}, el('h2', {textContent: 'Mais filmes e séries de graça'}), el('ul', {className: 'links'},
+    ...oficiais.map(([n, href, d]) => el('li', {}, el('a', {href, target: '_blank', rel: 'noopener', textContent: n}), ': ' + d)))));
+}
+function telaAjustes(corpo) {
+  const aviso = el('p', {className: 'nota', role: 'status'});
+  const resumo = () => {
+    const ok = canais.filter(c => !falhou(c) && estado[c.u]?.ok).length, ruim = canais.filter(falhou).length;
+    aviso.textContent = teste ? `Testando: ${teste.feitos} de ${canais.length}. Abriram ${ok}.` : `${ok} canais responderam, ${ruim} não abriram e ${canais.length - ok - ruim} ainda não foram testados.`;
+  };
+  const testar = el('button', {className: 'pri', textContent: teste ? 'Parar teste' : 'Testar todos os canais'});
+  testar.onclick = async () => {
+    if (teste) { teste.parar = true; return }
+    const t = teste = {feitos: 0}; testar.textContent = 'Parar teste';
+    const pendentes = canais.slice();
+    await Promise.all(Array.from({length: 8}, async () => {
+      for (let c; !t.parar && (c = pendentes.shift());) {
+        if (!soNoApp(c)) marcar(c, await responde(c.u));
+        t.feitos++; if (aviso.isConnected) resumo();
+      }
+    }));
+    teste = null; if (aba === 'ajustes' && !$('#busca').value) desenhar();
+  };
+  const esc = el('button', {textContent: esconder ? 'Mostrar os que não abriram' : 'Esconder os que não abriram'});
+  esc.onclick = () => { esconder = !esconder; gravar('esconder', esconder); desenhar() };
+  const copia = el('button', {textContent: 'Copiar nomes dos que não abriram'});
+  copia.onclick = async () => { await copiar(canais.filter(falhou).map(c => c.n).join('\n')); copia.textContent = 'Copiado' };
+  resumo();
+  corpo.append(el('section', {}, el('h2', {textContent: 'Canais que funcionam aqui'}),
+    el('p', {className: 'nota', textContent: 'O teste tenta abrir cada canal na sua internet e leva alguns minutos. Um canal que não abre no navegador ainda pode funcionar no VLC.'}),
+    el('div', {className: 'barra'}, testar, esc, copia), aviso));
+}
+async function responde(u) {
+  try {
+    const r = await fetch(u, {signal: AbortSignal.timeout(9000)});
+    return r.ok && (await r.text()).trimStart().startsWith('#EXTM3U');
+  } catch { return false }
+}
+async function copiar(t) {
+  try { await navigator.clipboard.writeText(t) }
+  catch { const a = el('textarea', {value: t}); ($('#tela').hidden ? document.body : $('#tela')).append(a); a.select(); document.execCommand('copy'); a.remove() }
+}
+
+function parar() {
+  clearTimeout(relogio); hls?.destroy(); hls = null;
+  if (video) { video.onplaying = video.onerror = null; video.pause(); video.removeAttribute('src'); video.load() }
+  document.querySelectorAll('#palco video,#palco iframe').forEach(e => e.remove()); video = null;
+}
+function avisar(texto, ...botoes) {
+  const a = $('#aviso'); a.hidden = !texto;
+  a.replaceChildren(el('p', {textContent: texto}), el('div', {}, ...botoes));
+}
+function mostrarTela(titulo, sub, filme) {
+  if ($('#tela').hidden) { origem = document.activeElement; history.pushState({tela: 1}, '') }
+  $('#tela').hidden = false; $('#tela').classList.toggle('filme', filme);
+  document.body.style.overflow = 'hidden'; $('header').inert = $('#corpo').inert = true;
+  $('#titulo b').textContent = titulo; $('#titulo span').textContent = sub; $('#fav').hidden = filme;
+  if (!$('#tela').contains(document.activeElement)) $('#voltar').focus();
+}
+function abrirFilme(f) {
+  parar(); tocando = null; avisar('');
+  mostrarTela(f.t, `${f.ano} · ${f.d} · ${f.livre || 'Domínio público'}`, true);
+  $('#palco').prepend(el('iframe', {src: 'https://archive.org/embed/' + encodeURIComponent(f.id), allow: 'fullscreen; autoplay', allowFullscreen: true, title: f.t}));
+}
+function abrirCanal(c, lista) {
+  parar(); tocando = c; fila = lista;
+  recentes = [c.u, ...recentes.filter(u => u !== c.u)].slice(0, 12); gravar('rec', recentes);
+  mostrarTela(c.n, c.g + (c.p === 'BR' ? '' : ' · ' + nomePais(c.p)), false);
+  botaoFav();
+  $('#lado').replaceChildren(...lista.map(o => { const b = el('button', {textContent: o.n}); b.setAttribute('aria-current', o === c); b.onclick = () => abrirCanal(o, lista); return b }));
+  const atual = $('#lado [aria-current=true]'); if (atual) $('#lado').scrollTop = atual.offsetTop - $('#lado').offsetTop - 80;
+  if (soNoApp(c)) return erro(c);
+  avisar('Abrindo ' + c.n + '…');
+  video = el('video', {controls: true, autoplay: true, playsInline: true}); $('#palco').prepend(video);
+  const v = video;
+  v.onplaying = () => { clearTimeout(relogio); avisar(''); marcar(c, true) };
+  const falha = () => { if (v === video) { parar(); marcar(c, false); erro(c) } };
+  relogio = setTimeout(falha, 25000);
+  const tocar = () => v.play().catch(e => {
+    if (e.name !== 'NotAllowedError' || v !== video) return;
+    clearTimeout(relogio);
+    const b = el('button', {className: 'pri', textContent: 'Assistir'}); b.onclick = () => { avisar(''); v.play() };
+    avisar(c.n + ' está pronto.', b);
+  });
+  if (window.Hls?.isSupported()) {
+    let recuperou = false;
+    hls = new Hls({maxBufferLength: 30});
+    hls.on(Hls.Events.MANIFEST_PARSED, tocar);
+    hls.on(Hls.Events.ERROR, (_, d) => {
+      if (!d.fatal) return;
+      if (d.type === Hls.ErrorTypes.MEDIA_ERROR && !recuperou) { recuperou = true; hls.recoverMediaError() } else falha();
+    });
+    hls.loadSource(c.u); hls.attachMedia(v);
+  } else { v.onerror = falha; v.src = c.u; tocar() }
+}
+function erro(c) {
+  const botoes = [];
+  const px = el('button', {className: 'pri', textContent: 'Próximo canal'}); px.onclick = () => zapear(1); botoes.push(px);
+  if (c.pl) { const b = el('button', {textContent: 'Abrir na Pluto TV'}); b.onclick = () => open('https://pluto.tv/br/live-tv/' + c.pl, '_blank', 'noopener'); botoes.push(b) }
+  const cp = el('button', {textContent: 'Copiar link para o VLC'}); cp.onclick = async () => { await copiar(c.u); cp.textContent = 'Link copiado' }; botoes.push(cp);
+  avisar(soNoApp(c) ? `${c.n} não abre em navegador. Use a sua lista no VLC.` : `${c.n} não abriu. Pode estar fora do ar, bloqueado na sua região ou só funcionar no VLC.`, ...botoes);
+}
+function zapear(d) { if (tocando) { const i = fila.indexOf(tocando); abrirCanal(fila[(i + d + fila.length) % fila.length], fila) } }
+function botaoFav() { const f = favoritos.includes(tocando.u); $('#fav').textContent = f ? 'Tirar dos favoritos' : 'Favoritar' }
+function fechar() {
+  parar(); tocando = null; if (document.fullscreenElement) document.exitFullscreen();
+  $('#tela').hidden = true; document.body.style.overflow = ''; $('header').inert = $('#corpo').inert = false;
+  const titulo = origem?.title, y = scrollY; desenhar(); scrollTo(0, y);
+  [...document.querySelectorAll('.item')].find(b => b.title === titulo)?.focus({preventScroll: true});
+}
+
+document.querySelectorAll('nav button').forEach(b => b.onclick = () => { aba = b.dataset.aba; grupo = ''; $('#busca').value = ''; desenhar(); scrollTo(0, 0) });
+$('#busca').oninput = desenhar;
+$('#voltar').onclick = () => history.back();
+addEventListener('popstate', () => { if (!$('#tela').hidden) fechar() });
+$('#ant').onclick = () => zapear(-1); $('#prox').onclick = () => zapear(1);
+$('#cheia').onclick = () => { if (video?.requestFullscreen) video.requestFullscreen(); else video?.webkitEnterFullscreen?.() };
+$('#fav').onclick = () => { const u = tocando.u; favoritos = favoritos.includes(u) ? favoritos.filter(x => x !== u) : [...favoritos, u]; gravar('fav', favoritos); botaoFav() };
+
+// Setas do teclado ou do controle remoto: andam pelos botões; no player, cima e baixo trocam de canal
+addEventListener('keydown', e => {
+  const aberta = !$('#tela').hidden, a = document.activeElement;
+  if (aberta && e.key === 'Escape') return history.back();
+  if (e.key === 'PageUp' || e.key === 'PageDown') { if (aberta && tocando) { e.preventDefault(); zapear(e.key === 'PageUp' ? 1 : -1) } return }
+  const dir = {ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1]}[e.key];
+  if (!dir || a.tagName === 'SELECT' || (a.tagName === 'INPUT' && dir[0])) return;
+  if (aberta && tocando && dir[1] && !$('#lado').contains(a) && !$('#aviso').contains(a)) { e.preventDefault(); return zapear(-dir[1]) }
+  if (a.tagName === 'VIDEO') return;
+  const alvos = [...(aberta ? $('#tela') : document).querySelectorAll('button,input,select,a')].filter(x => x !== a && !x.closest('[hidden],[inert]') && x.offsetParent);
+  const r = a === document.body ? {left: 0, right: 0, top: 0, bottom: 0} : a.getBoundingClientRect();
+  const mx = (r.left + r.right) / 2, my = (r.top + r.bottom) / 2;
+  let melhor, nota = Infinity;
+  for (const x of alvos) {
+    const q = x.getBoundingClientRect(), dx = (q.left + q.right) / 2 - mx, dy = (q.top + q.bottom) / 2 - my;
+    const frente = dx * dir[0] + dy * dir[1], desvio = Math.abs(dir[0] ? dy : dx);
+    if (frente < 5 || (dir[0] && desvio > 40)) continue;
+    const n = dir[0] ? frente + desvio * 3 : frente * 3 + desvio;
+    if (n < nota) { nota = n; melhor = x }
+  }
+  if (melhor) { e.preventDefault(); melhor.focus(); melhor.scrollIntoView({block: 'nearest', inline: 'nearest'}) }
+});
+desenhar();
+</script>
+</body>
+</html>
