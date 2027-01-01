@@ -1,0 +1,21 @@
+# Minha TV
+
+Lista M3U de canais do Brasil, gerada a partir do [iptv-org](https://github.com/iptv-org/iptv) com as escolhas de `config.json`.
+
+- `lista.m3u`: a lista para abrir no app de TV.
+- `gerar_lista.py`: gera a lista. Precisa só de Python 3.9 ou mais novo.
+- `.github/workflows/atualizar.yml`: refaz a lista todo dia às 6h30 (Brasília), quando os arquivos estão em um repositório do GitHub.
+
+## Mudar os canais (`config.json`)
+
+- `remover_canais`: códigos de canais a tirar, como `"SBTKids.br"`. Para canal sem código, use `remover_servidores`.
+- `remover_servidores`: endereços de servidores a recusar.
+- `permitir_servidores_por_ip`: links que apontam para um número de IP ficam de fora, porque não dá para saber quem transmite.
+- `mudar_grupo`: por exemplo `{"TVCultura.br": "Favoritos"}`.
+- `canais_extras`: por exemplo `[{"nome": "Meu canal", "url": "https://...", "grupo": "Meus canais"}]`.
+
+## Testar os links
+
+`python3 gerar_lista.py --testar` cria `lista-testada.m3u` só com os links que responderam na sua internet.
+
+O guia de programação cobre só os canais da Pluto TV.

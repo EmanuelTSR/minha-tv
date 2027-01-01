@@ -1,0 +1,19 @@
+{
+  "link_do_guia": "https://raw.githubusercontent.com/matthuisman/i.mjh.nz/master/PlutoTV/br.xml.gz",
+  "minimo_de_canais": 200,
+  "remover_canais": [
+    "AXN.br", "Combate.br", "ESPN.br", "ESPN3.br", "ESPN4.br", "GNT.br", "GloboNews.br", "Gloob.br",
+    "GloboplayNovelas.br", "History.br", "SonyChannel.br", "SonyMovies.br", "SporTV2.br", "SporTV3.br",
+    "BandSports.br", "Arte1.br", "TelecineAction.br", "TelecineCult.br", "TelecineFun.br",
+    "TelecinePremium.br", "TelecineTouch.br", "RedeGlobo.br", "TVGloboBrasilia.br", "TVGloboSaoPaulo.br",
+    "TVBahia.br", "ComedyCentralBrasil.br", "Nickelodeon.br", "NickOnline.br", "NickOnlineBobEsponja.br",
+    "Tooncast.us", "TooncastBrasil.br", "TVSeries.br"
+  ],
+  "remover_servidores": [
+    "nxplay.com.br", "netplaygo.com.br", "cdntvms.com.br", "satlabscloud.com.br", "sua.tv",
+    "x1co.com.br", "x1colegal.com", "duckdns.org"
+  ],
+  "permitir_servidores_por_ip": false,
+  "mudar_grupo": {},
+  "canais_extras": []
+}
